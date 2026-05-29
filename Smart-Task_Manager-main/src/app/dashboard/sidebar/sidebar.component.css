@@ -1,0 +1,278 @@
+/* sidebar.component.css — Full redesign */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:host { display: block; font-family: 'Inter', sans-serif; }
+
+/* ── WRAPPER ── */
+.sb-wrapper {
+  width: 230px;
+  height: 100vh;
+  position: fixed;
+  top: 0; left: 0;
+  transition: width 0.28s cubic-bezier(.4,0,.2,1);
+  z-index: 200;
+}
+.sb-wrapper.sb-collapsed { width: 64px; }
+
+/* ── PANEL ── */
+.sb-panel {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #0f172a 0%, #1a2744 60%, #0f172a 100%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid rgba(255,255,255,0.06);
+  box-shadow: 4px 0 24px rgba(0,0,0,0.25);
+}
+
+/* ── LOGO ── */
+.sb-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 14px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  background: rgba(255,255,255,0.02);
+}
+.sb-logo-collapsed {
+  justify-content: center;
+  padding: 16px 0;
+}
+.sb-logo-img {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(59,130,246,0.35);
+  border: 1.5px solid rgba(255,255,255,0.12);
+}
+.sb-logo-text {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sb-logo-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: #f1f5f9;
+  letter-spacing: -0.4px;
+  white-space: nowrap;
+}
+.sb-logo-sub {
+  font-size: 9px;
+  color: #475569;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+/* ── USER CARD ── */
+.sb-user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 10px;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  backdrop-filter: blur(4px);
+}
+.sb-user-avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+.sb-user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sb-avatar-solo {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3b82f6, #6366f1);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px auto;
+  flex-shrink: 0;
+}
+.sb-user-status-dot {
+  position: absolute;
+  bottom: -1px; right: -1px;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  border: 1.5px solid #0f172a;
+}
+.sb-user-details {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sb-user-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sb-user-badge {
+  font-size: 9px;
+  font-weight: 600;
+  color: #64748b;
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.sb-badge-admin { color: #f59e0b; }
+
+/* ── NAV LABEL ── */
+.sb-nav-label {
+  font-size: 8px;
+  font-weight: 700;
+  color: #334155;
+  letter-spacing: 1.2px;
+  padding: 4px 16px 6px;
+  text-transform: uppercase;
+}
+
+/* ── NAV ── */
+.sb-nav {
+  flex: 1;
+  padding: 4px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.sb-nav::-webkit-scrollbar { display: none; }
+
+/* ── NAV ITEM ── */
+.sb-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  color: #64748b;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: 'Inter', sans-serif;
+  width: 100%;
+  transition: all 0.16s ease;
+  position: relative;
+  overflow: hidden;
+}
+.sb-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: transparent;
+  border-radius: 10px;
+  transition: background 0.16s;
+}
+.sb-item:hover { color: #cbd5e1; background: rgba(255,255,255,0.05); }
+.sb-item:hover .sb-icon-wrap { transform: scale(1.08); }
+
+/* Active state */
+.sb-item.sb-active {
+  background: rgba(99,102,241,0.15);
+  color: #a5b4fc;
+  border: 1px solid rgba(99,102,241,0.2);
+}
+.sb-item.sb-active .sb-icon-wrap { box-shadow: 0 0 0 2px rgba(99,102,241,0.3); }
+
+/* ── ICON WRAPS ── */
+.sb-icon-wrap {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.16s;
+  background: rgba(255,255,255,0.06);
+}
+.sb-icon-wrap svg { width: 14px; height: 14px; }
+
+.sb-icon-blue   { background: rgba(59,130,246,0.18);  color: #60a5fa; }
+.sb-icon-indigo { background: rgba(99,102,241,0.18);  color: #a5b4fc; }
+.sb-icon-green  { background: rgba(16,185,129,0.18);  color: #34d399; }
+.sb-icon-amber  { background: rgba(245,158,11,0.18);  color: #fbbf24; }
+.sb-icon-violet { background: rgba(139,92,246,0.18);  color: #c4b5fd; }
+.sb-icon-red    { background: rgba(239,68,68,0.15);   color: #f87171; }
+
+/* ── ITEM TEXT ── */
+.sb-item-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.sb-item-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sb-item-sub {
+  font-size: 9.5px;
+  color: #334155;
+  margin-top: 1px;
+  white-space: nowrap;
+}
+.sb-item.sb-active .sb-item-sub { color: #6366f1; }
+
+/* ── LOGOUT ── */
+.sb-item-logout { margin-top: 2px; }
+.sb-logout-label { color: #f87171; }
+.sb-logout-sub   { color: #3d2020; }
+.sb-item-logout:hover { background: rgba(239,68,68,0.1); color: #fca5a5; }
+
+/* ── DIVIDER ── */
+.sb-divider {
+  height: 1px;
+  background: rgba(255,255,255,0.06);
+  margin: 6px 4px;
+}
+
+/* ── TOGGLE ── */
+.sb-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 8px;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 10px;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.16s;
+}
+.sb-toggle:hover { background: rgba(255,255,255,0.08); color: #94a3b8; }

@@ -1,0 +1,100 @@
+<div class="shell">
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Ignitia</div>
+        <div class="brand-sub">Task Management</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-dot total"></span>
+        <div class="stat-body">
+          <span class="stat-lbl">Total</span>
+          <span class="stat-num">{{ users.length }}</span>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="stat-dot active-dot"></span>
+        <div class="stat-body">
+          <span class="stat-lbl">Active</span>
+          <span class="stat-num">{{ activeCount }}</span>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="stat-dot off"></span>
+        <div class="stat-body">
+          <span class="stat-lbl">Inactive</span>
+          <span class="stat-num">{{ users.length - activeCount }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card -->
+  <div class="card">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <span class="toolbar-title">All Members</span>
+        <span class="count-pill">{{ users.length }}</span>
+      </div>
+      <div class="legend">
+        <span><span class="leg-dot a"></span>Active</span>
+        <span><span class="leg-dot i"></span>Inactive</span>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="users.length === 0">
+            <td colspan="6" class="empty">No users found</td>
+          </tr>
+          <tr *ngFor="let user of users; let i = index" class="row">
+            <td class="c-idx">{{ (i + 1).toString().padStart(2, '0') }}</td>
+            <td>
+              <div class="c-user">
+                <div class="av" [style.background]="getAvatarColor(user.name)">
+                  {{ user.name.charAt(0).toUpperCase() }}
+                </div>
+                <span class="uname">{{ user.name }}</span>
+              </div>
+            </td>
+            <td class="c-email">{{ user.email }}</td>
+            <td><span class="role-tag">{{ user.role }}</span></td>
+            <td>
+              <span [ngClass]="user.active ? 'badge badge-on' : 'badge badge-off'">
+                <span class="bdot"></span>{{ user.active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>
+              <button [ngClass]="user.active ? 'btn btn-deact' : 'btn btn-act'" (click)="toggleUser(user)">
+                <svg *ngIf="user.active"  width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                <svg *ngIf="!user.active" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                {{ user.active ? 'Deactivate' : 'Activate' }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="foot">
+      <span class="live"><span class="live-dot"></span> Live sync</span>
+      <span>{{ activeCount }} of {{ users.length }} members active</span>
+    </div>
+  </div>
+</div>

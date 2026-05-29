@@ -1,0 +1,422 @@
+<!-- admin-report.component.html -->
+<div class="ar-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="ar-sidebar">
+    <div class="ar-sidebar__brand">
+      <div class="ar-brand-mark"><span>S</span></div>
+      <span class="ar-brand-name">Ignitia Task handling</span>
+    </div>
+    <nav class="ar-sidebar__nav">
+      <a class="ar-nav-item" [routerLink]="['/dashboard']" routerLinkActive="ar-nav-item--active">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 6a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2zm0 6a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1v-2z"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a class="ar-nav-item" [routerLink]="['/create-task']" routerLinkActive="ar-nav-item--active">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+        <span>New Task</span>
+      </a>
+      <a class="ar-nav-item ar-nav-item--active" [routerLink]="['/admin-report']">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+        <span>Reports</span>
+      </a>
+    </nav>
+
+    <div class="ar-sidebar__footer">
+      <div class="ar-user-pill">
+        <div class="ar-user-pill__av">{{ userInitial }}</div>
+        <div class="ar-user-pill__info">
+          <span class="ar-user-pill__name">{{ userName }}</span>
+          <span class="ar-user-pill__role">Admin</span>
+        </div>
+      </div>
+      <button class="ar-logout-btn" (click)="logout()" title="Logout">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="ar-main">
+
+    <!-- TOPBAR -->
+    <header class="ar-topbar">
+      <div class="ar-topbar__left">
+        <span class="ar-topbar__page">Reports</span>
+        <span class="ar-topbar__sep">/</span>
+        <span class="ar-topbar__sub">{{ filteredReports.length }} users</span>
+      </div>
+      <div class="ar-topbar__right">
+        <!-- Date Filter Dropdown -->
+        <div class="ar-filter-select-wrap">
+          <div class="ar-filter-icon">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.293.707l-2 2A1 1 0 018 17v-5.586L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd"/></svg>
+          </div>
+          <select class="ar-select" [(ngModel)]="dateFilter" (change)="onDateFilterChange()">
+            <option value="current_month">📅 Current Month</option>
+            <option value="last_month">⏮️ Last Month</option>
+            <option value="last_3_months">📊 Last 3 Months</option>
+            <option value="all">🌐 All Time</option>
+          </select>
+        </div>
+
+        <button class="ar-refresh-btn" (click)="loadReports()" [class.ar-refresh-btn--spinning]="loading">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- LOADING BAR -->
+    <div class="ar-loading-bar" *ngIf="loading">
+      <div class="ar-loading-bar__fill"></div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="ar-content">
+
+      <!-- EMPTY STATE -->
+      <div class="ar-empty" *ngIf="!loading && filteredReports.length === 0">
+        <svg class="ar-empty__icon" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="36" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+          <path d="M26 40h28M40 26v28" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <p class="ar-empty__title">No users found</p>
+        <p class="ar-empty__sub">Try changing the date filter</p>
+        <button class="ar-btn-ghost" (click)="dateFilter='all'; onDateFilterChange()">Show All Users</button>
+      </div>
+
+      <!-- USER REPORT CARDS GRID -->
+      <div class="ar-user-grid" *ngIf="!loading && filteredReports.length > 0">
+        <div class="ar-user-card"
+             *ngFor="let user of filteredReports; let i = index"
+             [style.animation-delay]="(i * 40) + 'ms'"
+             (click)="openUserTasks(user)">
+
+          <!-- Card Header -->
+          <div class="ar-user-card__header">
+            <div class="ar-user-av">{{ user.name.charAt(0).toUpperCase() }}</div>
+            <div class="ar-user-info">
+              <span class="ar-user-name">{{ user.name }}</span>
+              <span class="ar-user-email">{{ user.email }}</span>
+            </div>
+            <span class="ar-role-badge" [class.ar-role-badge--admin]="user.role==='ADMIN'">
+              {{ user.role }}
+            </span>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="ar-user-stats">
+            <div class="ar-stat">
+              <span class="ar-stat__val">{{ user.totalTasks }}</span>
+              <span class="ar-stat__label">Total</span>
+            </div>
+            <div class="ar-stat">
+              <span class="ar-stat__val ar-stat__val--green">{{ user.completedTasks }}</span>
+              <span class="ar-stat__label">Done</span>
+            </div>
+            <div class="ar-stat">
+              <span class="ar-stat__val ar-stat__val--amber">{{ user.inProgressTasks }}</span>
+              <span class="ar-stat__label">Active</span>
+            </div>
+            <div class="ar-stat">
+              <span class="ar-stat__val ar-stat__val--blue">{{ user.pendingTasks }}</span>
+              <span class="ar-stat__label">Pending</span>
+            </div>
+          </div>
+
+          <!-- Completion Bar -->
+          <div class="ar-completion-row">
+            <div class="ar-progress-track">
+              <div class="ar-progress-fill"
+                   [style.width]="getCompletionRate(user) + '%'"
+                   [attr.data-level]="getProgressLevel(getCompletionRate(user))"></div>
+            </div>
+            <span class="ar-completion-pct" [attr.data-level]="getProgressLevel(getCompletionRate(user))">
+              {{ getCompletionRate(user) }}%
+            </span>
+          </div>
+
+          <!-- Delayed Banner -->
+          <div class="ar-delayed-banner" *ngIf="user.delayedTasks > 0">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8.982 1.566a1.13 1.13 0 00-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5a.905.905 0 00-.9.995l.35 3.507a.552.552 0 001.1 0l.35-3.507A.905.905 0 008 5zm.002 6a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd"/></svg>
+            {{ user.delayedTasks }} delayed {{ user.delayedTasks === 1 ? 'task' : 'tasks' }}
+          </div>
+
+          <!-- View Arrow -->
+          <div class="ar-user-card__footer">
+            <span class="ar-view-tasks-link">View tasks →</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /ar-content -->
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     TASKS PANEL (slide-in from right)
+═══════════════════════════════════════════════════ -->
+<div class="ar-overlay" [class.ar-overlay--open]="tasksOpen" (click)="closeUserTasks()"></div>
+<aside class="ar-tasks-panel" [class.ar-tasks-panel--open]="tasksOpen">
+  <ng-container *ngIf="selectedUser">
+
+    <div class="ar-panel-header">
+      <div>
+        <h2 class="ar-panel-title">{{ selectedUser.name }}'s Tasks</h2>
+        <p class="ar-panel-sub">{{ filteredTasks.length }} of {{ userTasks.length }} tasks</p>
+      </div>
+      <button class="ar-panel-close" (click)="closeUserTasks()">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+      </button>
+    </div>
+
+    <!-- Task Date Filter -->
+    <div class="ar-panel-filter-row">
+      <button class="ar-chip" *ngFor="let opt of filterOptions"
+              [class.ar-chip--active]="taskDateFilter === opt.value"
+              (click)="taskDateFilter = opt.value; applyTaskDateFilter()">
+        {{ opt.icon }} {{ opt.label }}
+      </button>
+    </div>
+
+    <!-- Tasks Loading -->
+    <div class="ar-tasks-loading" *ngIf="tasksLoading">
+      <div class="ar-spinner"></div>
+      <span>Loading tasks…</span>
+    </div>
+
+    <!-- Tasks Empty -->
+    <div class="ar-panel-empty" *ngIf="!tasksLoading && filteredTasks.length === 0">
+      <p class="ar-panel-empty__title">No tasks for this period</p>
+      <button class="ar-btn-ghost" (click)="taskDateFilter='all'; applyTaskDateFilter()">Show All</button>
+    </div>
+
+    <!-- Task Cards -->
+    <div class="ar-task-list" *ngIf="!tasksLoading && filteredTasks.length > 0">
+      <div class="ar-task-card"
+           *ngFor="let task of filteredTasks; let idx = index"
+           [class.ar-task-card--delayed]="task.isDelayed"
+           (click)="openEditTask(task)">
+
+        <!-- Task Top -->
+        <div class="ar-task-card__top">
+          <div class="ar-task-card__meta">
+            <code class="ar-task-num">#{{ idx + 1 }}</code>
+            <code class="ar-task-ref">{{ task.taskReferenceId || 'TASK-' + task.id }}</code>
+            <span class="ar-delay-pill" *ngIf="task.isDelayed">DELAYED</span>
+          </div>
+          <button class="ar-edit-btn" (click)="openEditTask(task); $event.stopPropagation()">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M12.146.146a.5.5 0 01.708 0l3 3a.5.5 0 010 .708l-10 10a.5.5 0 01-.168.11l-5 2a.5.5 0 01-.65-.65l2-5a.5.5 0 01.11-.168l10-10z"/></svg>
+          </button>
+        </div>
+
+        <!-- Title -->
+        <h4 class="ar-task-card__title">{{ task.title || 'Untitled' }}</h4>
+
+        <!-- Status & Progress Row -->
+        <div class="ar-task-card__row">
+          <span class="ar-status-badge" [attr.data-status]="normalizeStatus(task.status)">
+            {{ getStatusLabel(task.status) }}
+          </span>
+          <div class="ar-task-progress">
+            <div class="ar-progress-track ar-progress-track--thin">
+              <div class="ar-progress-fill"
+                   [style.width]="(task.percentage||0) + '%'"
+                   [attr.data-level]="getProgressLevel(task.percentage)"></div>
+            </div>
+            <span class="ar-task-pct">{{ task.percentage || 0 }}%</span>
+          </div>
+        </div>
+
+        <!-- Meta -->
+        <div class="ar-task-card__details">
+          <span class="ar-task-detail">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 0a.5.5 0 01.5.5V1h8V.5a.5.5 0 011 0V1h1a2 2 0 012 2v11a2 2 0 01-2 2H2a2 2 0 01-2-2V3a2 2 0 012-2h1V.5a.5.5 0 01.5-.5z"/></svg>
+            {{ formatDate(task.dueDate) }}
+          </span>
+          <span class="ar-priority-dot" [attr.data-priority]="(task.priority||'').toLowerCase()">
+            {{ task.priority || '—' }}
+          </span>
+        </div>
+
+        <!-- Delay Info Block -->
+        <div class="ar-delay-info" *ngIf="task.isDelayed && (task.expectedCompletionDate || task.delayReason)">
+          <div class="ar-delay-info__row" *ngIf="task.expectedCompletionDate">
+            <span class="ar-delay-info__key">Expected</span>
+            <span class="ar-delay-info__val">{{ formatDate(task.expectedCompletionDate) }}</span>
+          </div>
+          <div class="ar-delay-info__row" *ngIf="task.delayReason">
+            <span class="ar-delay-info__key">Reason</span>
+            <span class="ar-delay-info__val">{{ task.delayReason }}</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </ng-container>
+</aside>
+
+<!-- ═══════════════════════════════════════════════════
+     EDIT TASK DRAWER (admin — all fields)
+═══════════════════════════════════════════════════ -->
+<div class="ar-overlay" [class.ar-overlay--open]="editOpen" (click)="closeEditTask()"></div>
+<aside class="ar-edit-drawer" [class.ar-edit-drawer--open]="editOpen">
+  <ng-container *ngIf="editTask">
+
+    <div class="ar-edit-drawer__header">
+      <div>
+        <h2 class="ar-edit-drawer__title">Edit Task</h2>
+        <p class="ar-edit-drawer__sub">Task #{{ editTask.id }} &middot; {{ editTask.taskReferenceId }} &middot; Admin</p>
+      </div>
+      <button class="ar-panel-close" (click)="closeEditTask()">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+      </button>
+    </div>
+
+    <div class="ar-edit-drawer__body">
+
+      <!-- TITLE -->
+      <div class="ar-field-group">
+        <label class="ar-field-label">Title</label>
+        <input class="ar-field-input" type="text" [(ngModel)]="editForm.title" placeholder="Task title…"/>
+      </div>
+
+      <!-- PRIORITY -->
+      <div class="ar-field-group">
+        <label class="ar-field-label">Priority</label>
+        <div class="ar-btn-seg">
+          <button *ngFor="let p of priorityOptions"
+                  class="ar-btn-seg__item"
+                  [class.ar-btn-seg__item--low]="p.value==='Low' && editForm.priority===p.value"
+                  [class.ar-btn-seg__item--med]="p.value==='Medium' && editForm.priority===p.value"
+                  [class.ar-btn-seg__item--high]="p.value==='High' && editForm.priority===p.value"
+                  (click)="editForm.priority = p.value">
+            {{ p.icon }} {{ p.label }}
+          </button>
+        </div>
+      </div>
+
+      <!-- STATUS -->
+      <div class="ar-field-group">
+        <label class="ar-field-label">Status</label>
+        <div class="ar-btn-seg">
+          <button *ngFor="let s of statusOptions"
+                  class="ar-btn-seg__item"
+                  [class.ar-btn-seg__item--active]="editForm.status===s.value"
+                  [style.--ar-seg-color]="s.color"
+                  (click)="editForm.status = s.value">
+            {{ s.label }}
+          </button>
+        </div>
+      </div>
+
+      <!-- PROGRESS -->
+      <div class="ar-field-group">
+        <label class="ar-field-label">Progress — <strong>{{ editForm.percentage }}%</strong></label>
+        <input type="range" min="0" max="100" class="ar-range-slider" [(ngModel)]="editForm.percentage"/>
+        <div class="ar-progress-track" style="margin-top:8px">
+          <div class="ar-progress-fill"
+               [style.width]="editForm.percentage + '%'"
+               [attr.data-level]="getProgressLevel(editForm.percentage)"></div>
+        </div>
+      </div>
+
+      <!-- DUE DATE -->
+      <div class="ar-field-group">
+        <label class="ar-field-label">Due Date</label>
+        <div class="ar-date-input-row">
+          <input class="ar-field-input" type="date" [(ngModel)]="editForm.dueDate"
+                 [class.ar-field-input--open]="showDueDateCal"/>
+          <button class="ar-cal-btn" (click)="showDueDateCal = !showDueDateCal; showExpCal = false">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>
+          </button>
+        </div>
+        <!-- Due Date Calendar -->
+        <div class="ar-calendar" *ngIf="showDueDateCal">
+          <div class="ar-calendar__header">
+            <button class="ar-cal-nav" (click)="prevMonth('due')">←</button>
+            <span class="ar-cal-month">{{ dueCal.monthName }} {{ dueCal.year }}</span>
+            <button class="ar-cal-nav" (click)="nextMonth('due')">→</button>
+          </div>
+          <div class="ar-calendar__weekdays">
+            <span *ngFor="let d of weekDays">{{ d }}</span>
+          </div>
+          <div class="ar-calendar__days">
+            <span *ngFor="let empty of dueCal.leadingBlanks"></span>
+            <button *ngFor="let day of dueCal.days"
+                    class="ar-cal-day"
+                    [class.ar-cal-day--selected]="isDueSelected(day)"
+                    [class.ar-cal-day--today]="isToday(dueCal.year, dueCal.month, day)"
+                    (click)="selectDueDate(day)">{{ day }}</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- REMARK -->
+      <div class="ar-field-group">
+        <label class="ar-field-label">Remark</label>
+        <textarea class="ar-field-textarea" [(ngModel)]="editForm.remark" rows="3" placeholder="Notes…"></textarea>
+      </div>
+
+      <!-- DELAY SECTION -->
+      <ng-container *ngIf="editTask.isDelayed">
+        <div class="ar-field-divider">
+          <span>⚠ Delay Information</span>
+        </div>
+
+        <!-- Expected Completion Date -->
+        <div class="ar-field-group">
+          <label class="ar-field-label">Expected Completion</label>
+          <div class="ar-date-input-row">
+            <input class="ar-field-input" type="date" [(ngModel)]="editForm.expectedCompletionDate"/>
+            <button class="ar-cal-btn" (click)="showExpCal = !showExpCal; showDueDateCal = false">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/></svg>
+            </button>
+          </div>
+          <!-- Expected Date Calendar -->
+          <div class="ar-calendar" *ngIf="showExpCal">
+            <div class="ar-calendar__header">
+              <button class="ar-cal-nav" (click)="prevMonth('exp')">←</button>
+              <span class="ar-cal-month">{{ expCal.monthName }} {{ expCal.year }}</span>
+              <button class="ar-cal-nav" (click)="nextMonth('exp')">→</button>
+            </div>
+            <div class="ar-calendar__weekdays">
+              <span *ngFor="let d of weekDays">{{ d }}</span>
+            </div>
+            <div class="ar-calendar__days">
+              <span *ngFor="let empty of expCal.leadingBlanks"></span>
+              <button *ngFor="let day of expCal.days"
+                      class="ar-cal-day"
+                      [class.ar-cal-day--selected]="isExpSelected(day)"
+                      [class.ar-cal-day--today]="isToday(expCal.year, expCal.month, day)"
+                      (click)="selectExpDate(day)">{{ day }}</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delay Reason -->
+        <div class="ar-field-group">
+          <label class="ar-field-label">Delay Reason</label>
+          <textarea class="ar-field-textarea" [(ngModel)]="editForm.delayReason" rows="3" placeholder="Explain the delay…"></textarea>
+        </div>
+      </ng-container>
+
+    </div><!-- /body -->
+
+    <div class="ar-edit-drawer__footer">
+      <button class="ar-btn-outline" (click)="closeEditTask()" [disabled]="saving">Cancel</button>
+      <button class="ar-btn-primary" (click)="saveEditTask()" [disabled]="saving">
+        <span class="ar-btn-spinner" *ngIf="saving"></span>
+        {{ saving ? 'Saving…' : 'Save Changes' }}
+      </button>
+    </div>
+
+  </ng-container>
+</aside>
+
+<!-- TOAST -->
+<div class="ar-toast" [class.ar-toast--show]="toast.show" [class.ar-toast--error]="toast.type==='error'">
+  <span class="ar-toast__dot"></span>
+  {{ toast.message }}
+</div>

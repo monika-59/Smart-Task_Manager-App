@@ -1,0 +1,367 @@
+<!-- user-dashboard.component.html -->
+<div class="ud-container">
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="ud-loading">
+    <div class="ud-spinner"></div>
+    <p class="ud-loading-text">Loading your dashboard...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="!loading && error" class="ud-error">
+    <span class="ud-error-icon">⚠️</span>
+    <p>{{ error }}</p>
+    <button class="ud-retry-btn" (click)="loadDashboardData()">Retry</button>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!loading && !error" class="ud-content ud-fade-in">
+
+    <!-- Header -->
+    <div class="ud-header">
+      <div class="ud-header-left">
+        <div class="ud-avatar">{{ userInfo?.name?.charAt(0)?.toUpperCase() }}</div>
+        <div class="ud-header-info">
+          <h1 class="ud-title">My Dashboard</h1>
+          <p class="ud-subtitle">Welcome back, <strong>{{ userInfo?.name || 'User' }}</strong>!</p>
+        </div>
+      </div>
+      <div class="ud-header-actions">
+        <button class="ud-refresh-btn" (click)="loadDashboardData()" title="Refresh">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 4v6h-6" />
+            <path d="M1 20v-6h6" />
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+          </svg>
+          Refresh
+        </button>
+        <button class="ud-view-all-btn" (click)="navigateToDashboard()">
+          View All Tasks →
+        </button>
+      </div>
+    </div>
+
+    <!-- Overview Cards Grid -->
+    <div class="ud-overview-grid">
+      <!-- Total Tasks -->
+      <div class="ud-overview-card ud-card-blue">
+        <div class="ud-card-icon-wrap ud-icon-blue">
+          <span>📋</span>
+        </div>
+        <div class="ud-card-body">
+          <span class="ud-card-value">{{ stats?.totalTasks || 0 }}</span>
+          <span class="ud-card-label">Total Tasks</span>
+        </div>
+        <div class="ud-card-accent ud-accent-blue"></div>
+      </div>
+
+      <!-- Completed -->
+      <div class="ud-overview-card ud-card-green">
+        <div class="ud-card-icon-wrap ud-icon-green">
+          <span>✅</span>
+        </div>
+        <div class="ud-card-body">
+          <span class="ud-card-value ud-value-green">{{ stats?.completedTasks || 0 }}</span>
+          <span class="ud-card-label">Completed</span>
+        </div>
+        <div class="ud-card-accent ud-accent-green"></div>
+      </div>
+
+      <!-- In Progress -->
+      <div class="ud-overview-card ud-card-amber">
+        <div class="ud-card-icon-wrap ud-icon-amber">
+          <span>⏳</span>
+        </div>
+        <div class="ud-card-body">
+          <span class="ud-card-value ud-value-amber">{{ stats?.incompleteTasks || 0 }}</span>
+          <span class="ud-card-label">In Progress</span>
+        </div>
+        <div class="ud-card-accent ud-accent-amber"></div>
+      </div>
+
+      <!-- Delayed -->
+      <div class="ud-overview-card ud-card-red">
+        <div class="ud-card-icon-wrap ud-icon-red">
+          <span>⚠️</span>
+        </div>
+        <div class="ud-card-body">
+          <span class="ud-card-value ud-value-red">{{ stats?.delayedTasks || 0 }}</span>
+          <span class="ud-card-label">Delayed</span>
+        </div>
+        <div class="ud-card-accent ud-accent-red"></div>
+      </div>
+    </div>
+
+    <!-- Two Column Layout: Completion Rate + Quick Stats -->
+    <div class="ud-two-col">
+
+      <!-- Completion Rate Card -->
+      <div class="ud-card ud-completion-card">
+        <div class="ud-card-header">
+          <h3 class="ud-section-title">📊 Completion Rate</h3>
+          <span class="ud-completion-pct"
+            [style.color]="getCompletionColor(stats?.completionRate || 0)">
+            {{ stats?.completionRate || 0 }}%
+          </span>
+        </div>
+        <div class="ud-progress-track">
+          <div class="ud-progress-fill"
+            [style.width]="(stats?.completionRate || 0) + '%'"
+            [style.background]="getCompletionColor(stats?.completionRate || 0)">
+          </div>
+        </div>
+        <p class="ud-progress-hint">
+          {{ stats?.completedTasks || 0 }} of {{ stats?.totalTasks || 0 }} tasks completed
+        </p>
+
+        <!-- Average Progress Section -->
+        <div class="ud-avg-section">
+          <div class="ud-avg-divider"></div>
+          <h4 class="ud-avg-label">📈 Average Progress</h4>
+          <div class="ud-avg-display">
+            <span class="ud-avg-value">{{ stats?.averageProgress || 0 }}%</span>
+            <span class="ud-avg-hint">{{ getProgressMotivation(stats?.averageProgress || 0) }}</span>
+          </div>
+          <div class="ud-progress-track ud-avg-track">
+            <div class="ud-progress-fill ud-avg-fill"
+              [style.width]="(stats?.averageProgress || 0) + '%'">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="ud-quick-stats-wrap">
+        <h3 class="ud-section-title ud-section-title-standalone">⚡ Quick Stats</h3>
+        <div class="ud-quick-grid">
+          <div class="ud-quick-card">
+            <div class="ud-quick-icon ud-qi-red">📅</div>
+            <span class="ud-quick-value">{{ stats?.dueTodayTasks || 0 }}</span>
+            <span class="ud-quick-label">Due Today</span>
+          </div>
+          <div class="ud-quick-card">
+            <div class="ud-quick-icon ud-qi-blue">🔜</div>
+            <span class="ud-quick-value">{{ stats?.upcomingTasks || 0 }}</span>
+            <span class="ud-quick-label">This Week</span>
+          </div>
+          <div class="ud-quick-card">
+            <div class="ud-quick-icon ud-qi-amber">⏸️</div>
+            <span class="ud-quick-value">{{ stats?.onHoldTasks || 0 }}</span>
+            <span class="ud-quick-label">On Hold</span>
+          </div>
+        </div>
+
+        <!-- Priority Breakdown -->
+        <div class="ud-card ud-priority-card">
+          <h3 class="ud-section-title">🎯 Priority Breakdown</h3>
+          <div class="ud-priority-list">
+            <!-- High -->
+            <div class="ud-priority-row">
+              <div class="ud-priority-left">
+                <span class="ud-priority-dot ud-dot-red"></span>
+                <span class="ud-priority-name">High</span>
+              </div>
+              <div class="ud-priority-right">
+                <span class="ud-priority-count ud-count-red">{{ stats?.highPriorityTasks || 0 }}</span>
+                <div class="ud-priority-bar-bg">
+                  <div class="ud-priority-bar ud-bar-red"
+                    [style.width]="getPriorityWidth(stats?.highPriorityTasks || 0)">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Medium -->
+            <div class="ud-priority-row">
+              <div class="ud-priority-left">
+                <span class="ud-priority-dot ud-dot-amber"></span>
+                <span class="ud-priority-name">Medium</span>
+              </div>
+              <div class="ud-priority-right">
+                <span class="ud-priority-count ud-count-amber">{{ stats?.mediumPriorityTasks || 0 }}</span>
+                <div class="ud-priority-bar-bg">
+                  <div class="ud-priority-bar ud-bar-amber"
+                    [style.width]="getPriorityWidth(stats?.mediumPriorityTasks || 0)">
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Low -->
+            <div class="ud-priority-row">
+              <div class="ud-priority-left">
+                <span class="ud-priority-dot ud-dot-green"></span>
+                <span class="ud-priority-name">Low</span>
+              </div>
+              <div class="ud-priority-right">
+                <span class="ud-priority-count ud-count-green">{{ stats?.lowPriorityTasks || 0 }}</span>
+                <div class="ud-priority-bar-bg">
+                  <div class="ud-priority-bar ud-bar-green"
+                    [style.width]="getPriorityWidth(stats?.lowPriorityTasks || 0)">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Tasks -->
+    <div *ngIf="recentTasks.length > 0" class="ud-recent-section">
+      <div class="ud-recent-header">
+        <h3 class="ud-section-title">📌 Recent Tasks</h3>
+        <button class="ud-view-all-link" (click)="navigateToDashboard()">View All →</button>
+      </div>
+
+      <div class="ud-tasks-grid">
+        <div *ngFor="let task of recentTasks" class="ud-task-card"
+          [class.ud-task-overdue]="isTaskOverdue(task)"
+          [class.ud-task-delayed-reported]="task.isDelayed && task.delayReason"
+          (click)="handleTaskClick(task)">
+
+          <!-- Overdue Banner -->
+          <div *ngIf="isTaskOverdue(task) && !task.delayReason" class="ud-overdue-banner">
+            <span>⚠️ Overdue — tap to report delay</span>
+          </div>
+          <div *ngIf="task.isDelayed && task.delayReason" class="ud-reported-banner">
+            <span>🕐 Delay reported</span>
+          </div>
+
+          <!-- Task Header -->
+          <div class="ud-task-header">
+            <div class="ud-task-meta">
+              <h4 class="ud-task-title">{{ task.title }}</h4>
+              <p *ngIf="task.description" class="ud-task-desc">{{ task.description }}</p>
+            </div>
+            <span class="ud-priority-badge" [style.background]="getPriorityColor(task.priority)">
+              {{ task.priority }}
+            </span>
+          </div>
+
+          <!-- Delay Info (if already reported) -->
+          <div *ngIf="task.isDelayed && task.delayReason" class="ud-delay-info-strip">
+            <div class="ud-delay-info-row">
+              <span class="ud-delay-info-label">📝 Reason:</span>
+              <span class="ud-delay-info-value">{{ task.delayReason }}</span>
+            </div>
+            <div *ngIf="task.expectedCompletionDate" class="ud-delay-info-row">
+              <span class="ud-delay-info-label">📅 Expected:</span>
+              <span class="ud-delay-info-value">{{ formatDate(task.expectedCompletionDate) }}</span>
+            </div>
+            <button class="ud-edit-delay-btn" (click)="$event.stopPropagation(); openDelayModal(task)">
+              ✏️ Edit
+            </button>
+          </div>
+
+          <!-- Task Footer -->
+          <div class="ud-task-footer">
+            <div class="ud-task-meta-row">
+              <span class="ud-status-badge"
+                [style.background]="getStatusBgColor(task.status)"
+                [style.color]="getStatusColor(task.status)">
+                {{ task.status }}
+              </span>
+              <span *ngIf="task.dueDate" class="ud-due-date"
+                [class.ud-due-date-overdue]="isTaskOverdue(task)">
+                📅 {{ formatDate(task.dueDate) }}
+              </span>
+            </div>
+            <div class="ud-task-progress-row">
+              <div class="ud-task-progress-bg">
+                <div class="ud-task-progress-fill" [style.width]="(task.percentage || 0) + '%'"></div>
+              </div>
+              <span class="ud-task-pct">{{ task.percentage || 0 }}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty Tasks State -->
+    <div *ngIf="recentTasks.length === 0 && !loading" class="ud-empty-tasks">
+      <span class="ud-empty-icon">🎉</span>
+      <p class="ud-empty-title">All caught up!</p>
+      <p class="ud-empty-sub">No pending tasks right now.</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════ DELAY REPORT MODAL ═══════════ -->
+<div *ngIf="showDelayModal" class="udm-overlay" (click)="closeDelayModal()">
+  <div class="udm-modal" (click)="$event.stopPropagation()">
+
+    <!-- Modal Header -->
+    <div class="udm-header">
+      <div class="udm-header-icon">⚠️</div>
+      <div class="udm-header-text">
+        <h2 class="udm-title">Report Task Delay</h2>
+        <p class="udm-subtitle">{{ selectedTask?.title }}</p>
+      </div>
+      <button class="udm-close" (click)="closeDelayModal()">✕</button>
+    </div>
+
+    <!-- Due Date Info -->
+    <div class="udm-due-info" *ngIf="selectedTask?.dueDate">
+      <span class="udm-due-icon">📅</span>
+      <span class="udm-due-text">
+        Was due: <strong>{{ formatDate(selectedTask!.dueDate) }}</strong>
+      </span>
+    </div>
+
+    <!-- Form -->
+    <div class="udm-body">
+
+      <!-- Delay Reason -->
+      <div class="udm-field">
+        <label class="udm-label">
+          📝 Reason for Delay <span class="udm-required">*</span>
+        </label>
+        <textarea
+          class="udm-textarea"
+          [(ngModel)]="delayForm.delayReason"
+          placeholder="e.g. Waiting for client feedback, dependencies not ready..."
+          rows="4"
+          maxlength="500"
+        ></textarea>
+        <span class="udm-char-count">{{ delayForm.delayReason.length }}/500</span>
+      </div>
+
+      <!-- Expected Completion Date -->
+      <div class="udm-field">
+        <label class="udm-label">
+          📅 Expected Completion Date <span class="udm-required">*</span>
+        </label>
+        <input
+          type="date"
+          class="udm-input"
+          [(ngModel)]="delayForm.expectedCompletionDate"
+          [min]="todayStr"
+        />
+      </div>
+
+      <!-- Error -->
+      <div *ngIf="delayFormError" class="udm-error">
+        ❌ {{ delayFormError }}
+      </div>
+
+      <!-- Success -->
+      <div *ngIf="delayFormSuccess" class="udm-success">
+        {{ delayFormSuccess }}
+      </div>
+
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="udm-footer">
+      <button class="udm-cancel-btn" (click)="closeDelayModal()" [disabled]="savingDelay">
+        Cancel
+      </button>
+      <button class="udm-submit-btn" (click)="submitDelayReport()" [disabled]="savingDelay">
+        <span *ngIf="savingDelay" class="udm-spinner"></span>
+        <span>{{ savingDelay ? 'Submitting...' : 'Submit Report' }}</span>
+      </button>
+    </div>
+
+  </div>
+</div>

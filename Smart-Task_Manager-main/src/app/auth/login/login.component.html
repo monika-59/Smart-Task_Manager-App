@@ -1,0 +1,41 @@
+<div class="page-wrapper">
+
+  <!-- Subtle grid texture overlay -->
+  <div class="grid-overlay"></div>
+
+  <div class="login-container">
+
+    <!-- Logo mark -->
+    <div class="logo-mark">
+      <div class="logo-circle">⚡</div>
+    </div>
+
+    <h2>Welcome Back</h2>
+    <p class="subtitle">Ignitia Task Management</p>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+      <label>
+        Email Address
+        <div class="input-wrap">
+          <span class="input-icon">✉️</span>
+          <input formControlName="email" type="email" placeholder="Enter your email">
+        </div>
+      </label>
+
+      <label>
+        Password
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" formControlName="password" placeholder="Enter your password">
+        </div>
+      </label>
+
+      <button type="submit" [disabled]="loginForm.invalid">Login →</button>
+
+    </form>
+
+    <a routerLink="/signup">Don't have an account? <span style="color:rgba(255,255,255,0.75);text-decoration:underline;text-underline-offset:2px;">Sign up</span></a>
+
+  </div>
+</div>

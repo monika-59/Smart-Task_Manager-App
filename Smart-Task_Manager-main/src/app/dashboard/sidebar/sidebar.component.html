@@ -1,0 +1,138 @@
+<!-- sidebar.component.html -->
+<div class="sb-wrapper" [class.sb-collapsed]="isCollapsed">
+  <aside class="sb-panel">
+
+    <!-- ══ LOGO ══ -->
+    <div class="sb-logo" [class.sb-logo-collapsed]="isCollapsed">
+      <img src="assets/ignitia logo.jpeg" alt="Ignitia Logo" class="sb-logo-img" />
+      <div class="sb-logo-text" *ngIf="!isCollapsed">
+        <span class="sb-logo-name">Ignitia</span>
+        <span class="sb-logo-sub">Task Management2222</span>
+      </div>
+    </div>
+
+    <!-- ══ USER CARD ══ -->
+    <div class="sb-user-card" *ngIf="!isCollapsed">
+      <div class="sb-user-avatar-wrap">
+        <div class="sb-user-avatar">{{ userName.charAt(0).toUpperCase() }}</div>
+        <span class="sb-user-status-dot"></span>
+      </div>
+      <div class="sb-user-details">
+        <span class="sb-user-name">{{ userName }}</span>
+        <span class="sb-user-badge" [class.sb-badge-admin]="isAdmin">
+          {{ isAdmin ? '👑 Manager' : '👤 User' }}
+        </span>
+      </div>
+    </div>
+    <div class="sb-user-avatar sb-avatar-solo" *ngIf="isCollapsed">
+      {{ userName.charAt(0).toUpperCase() }}
+    </div>
+
+    <!-- ══ NAV LABEL ══ -->
+    <div class="sb-nav-label" *ngIf="!isCollapsed">NAVIGATION</div>
+
+    <!-- ══ NAV ══ -->
+    <nav class="sb-nav">
+
+      <!-- USER: My Dashboard -->
+      <a *ngIf="!isAdmin"
+        routerLink="/user-dashboard"
+        routerLinkActive="sb-active"
+        class="sb-item"
+        [title]="isCollapsed ? 'My Dashboard' : ''">
+        <span class="sb-icon-wrap sb-icon-blue">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z"/><path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z"/></svg>
+        </span>
+        <span class="sb-item-text" *ngIf="!isCollapsed">
+          <span class="sb-item-label">My Dashboard</span>
+          <span class="sb-item-sub">Your statistics</span>
+        </span>
+      </a>
+
+      <!-- ALL: Tasks -->
+      <a routerLink="/dashboard"
+        routerLinkActive="sb-active"
+        class="sb-item"
+        [title]="isCollapsed ? (isAdmin ? 'All Tasks' : 'My Tasks') : ''">
+        <span class="sb-icon-wrap sb-icon-indigo">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/></svg>
+        </span>
+        <span class="sb-item-text" *ngIf="!isCollapsed">
+          <span class="sb-item-label">{{ isAdmin ? 'All Tasks' : 'My Tasks' }}</span>
+          <span class="sb-item-sub">{{ isAdmin ? 'View & manage tasks' : 'View assigned tasks' }}</span>
+        </span>
+      </a>
+
+      <!-- ADMIN: Create Task -->
+      <a *ngIf="isAdmin"
+        routerLink="/create-task"
+        routerLinkActive="sb-active"
+        class="sb-item"
+        [title]="isCollapsed ? 'Create Task' : ''">
+        <span class="sb-icon-wrap sb-icon-green">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+        </span>
+        <span class="sb-item-text" *ngIf="!isCollapsed">
+          <span class="sb-item-label">Create Task</span>
+          <span class="sb-item-sub">Assign new task</span>
+        </span>
+      </a>
+
+      <!-- ADMIN: Manage Users -->
+      <a *ngIf="isAdmin"
+        routerLink="/profiles"
+        routerLinkActive="sb-active"
+        class="sb-item"
+        [title]="isCollapsed ? 'Manage Users' : ''">
+        <span class="sb-icon-wrap sb-icon-amber">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/></svg>
+        </span>
+        <span class="sb-item-text" *ngIf="!isCollapsed">
+          <span class="sb-item-label">Manage Users</span>
+          <span class="sb-item-sub">User management</span>
+        </span>
+      </a>
+
+      <!-- ADMIN: Reports -->
+      <a *ngIf="isAdmin"
+        routerLink="/admin-report"
+        routerLinkActive="sb-active"
+        class="sb-item"
+        [title]="isCollapsed ? 'Reports' : ''">
+        <span class="sb-icon-wrap sb-icon-violet">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+        </span>
+        <span class="sb-item-text" *ngIf="!isCollapsed">
+          <span class="sb-item-label">Reports</span>
+          <span class="sb-item-sub">Analytics & insights</span>
+        </span>
+      </a>
+
+      <div class="sb-divider"></div>
+
+      <!-- Logout -->
+      <button class="sb-item sb-item-logout" (click)="logout()" [title]="isCollapsed ? 'Logout' : ''">
+        <span class="sb-icon-wrap sb-icon-red">
+          <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd"/></svg>
+        </span>
+        <span class="sb-item-text" *ngIf="!isCollapsed">
+          <span class="sb-item-label sb-logout-label">Logout</span>
+          <span class="sb-item-sub sb-logout-sub">Sign out of account</span>
+        </span>
+      </button>
+
+    </nav>
+
+    <!-- ══ TOGGLE ══ -->
+    <button class="sb-toggle" (click)="toggleSidebar()" [title]="isCollapsed ? 'Expand' : 'Collapse'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+        stroke-linecap="round" stroke-linejoin="round"
+        [style.transform]="isCollapsed ? 'rotate(180deg)' : 'rotate(0deg)'"
+        style="transition: transform 0.3s ease; width:16px; height:16px;">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      <span *ngIf="!isCollapsed">Collapse</span>
+    </button>
+
+  </aside>
+</div>
